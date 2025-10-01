@@ -1,0 +1,571 @@
+/* FrontEnd.css - full file */
+
+/* Global */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root{
+  --card-size-lg: 260px;
+  --card-size-md: 220px;
+  --card-size-sm: 160px;
+  --discover-max-scale: 1.45;
+  --discover-fade-distance: 450; /* px */
+}
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  background: #f8f9fa;
+  color: #222;
+}
+
+/* Navbar */
+.black-navbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(0, 0, 0, 1);
+  z-index: 9999;
+  transition: background 0.3s ease, backdrop-filter 0.3s ease;
+  backdrop-filter: blur(0px);
+  padding: 12px 28px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.black-navbar .nav-link {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.25s;
+}
+.black-navbar .nav-link:hover { color: #0d6efd; }
+
+/* Hero Section */
+.hero {
+  height: 100vh;
+  position: relative;
+  margin-top: 70px; /* accounts for navbar */
+  overflow: hidden;
+}
+
+/* background video */
+.hero video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -3;
+  pointer-events: none;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* subtle overlay above video */
+.hero::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.36);
+  z-index: -2;
+}
+
+/* hero-content (if you want center text) */
+.hero-content {
+  position: relative;
+  z-index: 10;
+  top: 20vh;
+  text-align: center;
+  color: #fff;
+  padding: 0 20px;
+  pointer-events: none;
+}
+
+/* DISCOVER LINE (fixed) */
+.discover-line {
+  position: fixed;            /* fixed so it doesn't scroll with page */
+  top: 28%;
+  left: 50%;
+  transform: translateX(-50%) scale(1);
+  text-align: center;
+  color: #fff;
+  z-index: 5000;
+  pointer-events: none;
+  transition: transform 0.9s cubic-bezier(.2,.9,.3,1), opacity 0.9s ease;
+  will-change: transform, opacity;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  /* GPU compositing to avoid paint glitches */
+  transform-origin: center center;
+  backface-visibility: hidden;
+  translate: 0;
+}
+
+/* Title big and bold, responsive */
+.discover-line h1{
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  text-shadow: 0 8px 28px rgba(0,0,0,0.5);
+}
+
+/* Second line smaller */
+.discover-line p{
+  font-size: clamp(14px, 1.6vw, 18px);
+  margin: 0;
+  opacity: 0.95;
+  text-shadow: 0 6px 20px rgba(0,0,0,0.45);
+}
+
+/* Make sure discover-line repaints nicely */
+.discover-line,
+.discover-line * {
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  translate: 0;
+}
+
+/* FEATURES GRID (cards) */
+section.py-5.bg-light {
+  padding-top: 80px;
+  padding-bottom: 80px;
+}
+
+/* center row nicely */
+.row.g-4 {
+  align-items: stretch;
+}
+
+/* Feature card - square via aspect-ratio */
+.feature-card {
+  --size: var(--card-size-lg);
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1 / 1;            /* ensures square */
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(0,0,0,0.08);
+  background: #111;               /* fallback while image loads */
+  display: block;
+  transition: transform 0.45s cubic-bezier(.2,.9,.3,1), box-shadow 0.35s;
+  will-change: transform, opacity;
+  margin: 10px auto;
+}
+
+/* slightly lift on hover */
+.feature-card:hover {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 28px 60px rgba(15, 23, 42, 0.12);
+  z-index: 100;
+}
+
+/* image container fills entire card */
+.feature-card .img-box {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  overflow: hidden;
+  background: #222;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* each slide image */
+.feature-card .img-box img.card-slide {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  position:absolute;
+  inset: 0;
+  filter: blur(0px) saturate(1) contrast(1);
+  opacity: 0.85; /* dim images a bit so title remains legible */
+  transition: opacity 0.9s ease, filter 0.9s ease, transform 0.9s ease;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+/* active (visible) slide */
+.feature-card .img-box img.card-slide.active {
+  opacity: 1;
+  filter: blur(0px) saturate(1.02) contrast(1.02);
+}
+
+/* slide entering blur (we will momentarily set class to entering via JS) */
+.feature-card .img-box img.card-slide.entering {
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(1.03);
+}
+
+/* title always visible at top center */
+.feature-card .overlay h5 {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 4;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 8px 20px rgba(0,0,0,0.6);
+  pointer-events: none;
+}
+
+/* overlay covers whole card and is used to reveal description */
+.feature-card .overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end; /* description at bottom */
+  align-items: center;
+  text-align: center;
+  padding: 18px;
+  background: linear-gradient(to top, rgba(0,0,0,0.6) 10%, rgba(0,0,0,0.25) 40%, rgba(0,0,0,0) 100%);
+  pointer-events: none; /* so clicks go to card unless button appears */
+}
+
+/* description and button hidden by default; only title is visible */
+.feature-card .overlay p,
+.feature-card .overlay .btn-learn {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+}
+
+/* on hover show description and button smoothly */
+.feature-card:hover .overlay p,
+.feature-card:hover .overlay .btn-learn {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* description style */
+.feature-card .overlay p {
+  color: rgba(255,255,255,0.95);
+  font-size: 0.92rem;
+  margin: 8px 0 14px;
+  line-height: 1.2;
+  max-width: 90%;
+}
+
+/* Learn More button */
+.feature-card .overlay .btn-learn {
+  background: #0d6efd;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.25s ease, transform 0.12s ease;
+}
+.feature-card .overlay .btn-learn:hover { background: #0747a6; transform: translateY(-2px); }
+
+/* small subtle title underside shadow so it remains readable */
+.feature-card .title-fade {
+  position: absolute;
+  top: 54px;
+  left: 0;
+  right: 0;
+  height: 12px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(rgba(0,0,0,0.0), rgba(0,0,0,0.06));
+}
+
+/* responsive card sizes */
+@media (max-width: 1200px){
+  :root { --card-size-lg: 220px; }
+  .feature-card { --size: var(--card-size-lg); }
+}
+@media (max-width: 768px){
+  :root { --card-size-lg: var(--card-size-md); --card-size-md: var(--card-size-sm); }
+  .feature-card { --size: var(--card-size-md); width: var(--size); }
+  .discover-line { top: 22%; }
+}
+@media (max-width: 480px){
+  .feature-card { --size: 140px; width: var(--size); }
+  .discover-line h1 { font-size: 20px; }
+  .discover-line p { font-size: 12px; }
+}
+
+/* Apple-like reveal: visible class */
+.feature-card { opacity: 0; transform: scale(.96) translateY(8px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.9,.3,1); }
+.feature-card.visible { opacity: 1; transform: scale(1) translateY(0); }
+
+/* ensure overlays/buttons are accessible on keyboard focus */
+.feature-card:focus-within .overlay p,
+.feature-card:focus-within .overlay .btn-learn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Chatbot styles (kept compact) */
+.chatbot-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: linear-gradient(135deg,#7f8bea,#2f35d8);
+  color: #fff;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  font-size: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+  z-index: 6000;
+  transition: transform 0.35s ease, background 0.35s ease;
+}
+.chatbot-toggle:hover { transform: scale(1.08); background: linear-gradient(135deg,#2f35d8,#74a1e4); }
+
+.chatbot-window {
+  position: fixed;
+  bottom: 90px;
+  right: 20px;
+  width: 360px;
+  max-height: 520px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 5999;
+}
+.chatbot-header { background: linear-gradient(135deg,#2f35d8,#3b3fd6); color: #fff; padding: 12px 14px; font-weight:700; display:flex; align-items:center; justify-content:space-between; }
+.chatbot-messages { padding: 12px; overflow-y:auto; max-height:380px; background:#f6f7fb; }
+.chatbot-input { display:flex; border-top:1px solid #eee; padding:10px; }
+.chatbot-input input { flex:1; border:none; padding:10px; outline:none; }
+.chatbot-input button { background:#0d6efd; color:#fff; border:none; padding:8px 12px; border-radius:8px }
+
+/* utilities */
+.hidden { display:none !important; }
+
+.bg-light {
+  background-color: transparent !important;
+}
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+.hero video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.discover-line {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: white;
+  text-shadow: 0 3px 10px rgba(0,0,0,0.7);
+}
+.discover-line h1 {
+  font-size: 3rem;
+  font-weight: 700;
+}
+.discover-line p {
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+/* ==== Feature Cards ==== */
+.feature-card {
+  position: relative;
+  width: 250px;
+  height: 250px;
+  overflow: hidden;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: transform 0.4s ease;
+}
+.feature-card:hover {
+  transform: scale(1.05);
+}
+.feature-card .img-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+.feature-card .img-box.active {
+  opacity: 1;
+}
+
+/* ==== Overlay Content ==== */
+.feature-card .overlay {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  padding: 15px;
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  text-align: center;
+}
+.feature-card .overlay h5 {
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+.feature-card .overlay p {
+  font-size: 0.9rem;
+  margin: 0;
+}
+/* Learn More button (hidden until hover) */
+.feature-card .btn-learn {
+  margin-top: 8px;
+  padding: 6px 12px;
+  background: #ff6600;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s ease;
+}
+.feature-card:hover .btn-learn {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* Always show title + description */
+.feature-card .overlay h5,
+.feature-card .overlay p {
+  opacity: 1;       /* make always visible */
+  transform: translateY(0); /* reset hover translation */
+  transition: none; /* no hover transition for text */
+}
+
+/* Only show button on hover */
+.feature-card .overlay .btn-learn {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s ease;
+}
+
+.feature-card:hover .overlay .btn-learn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Remove hover scale on card if previously added */
+.feature-card {
+  transition: none; /* no scaling on hover */
+}
+/* DISCOVER LINE FIXED */
+.discover-line {
+  position: fixed;       /* fixed so it stays in viewport */
+  top: 28%;              /* adjust as needed */
+  left: 50%;
+  transform: translateX(-50%) scale(1);
+  text-align: center;
+  color: #fff;
+  z-index: 5000;
+  pointer-events: none;
+  transition: transform 0.4s cubic-bezier(.2,.9,.3,1), opacity 0.4s ease;
+  will-change: transform, opacity;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+.discover-line.emphasis {
+  transform: translateX(-50%) scale(1.3);
+  text-shadow: 0 12px 28px rgba(255,255,255,0.9);
+  opacity: 1;
+  transition: transform 1.2s cubic-bezier(.25,.9,.3,1), text-shadow 1.2s ease, opacity 1.2s ease;
+}
+.feature-card {
+  opacity: 0;
+  transform: translateY(40px); /* start a bit lower */
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.feature-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.cta-section {
+  position: relative;
+  background: rgba(0,0,0,0.55); /* semi-transparent black */
+  backdrop-filter: blur(4px);   /* subtle blur to show video behind */
+  color: #fff;
+  padding: 80px 20px;
+  margin-top: 400px;
+}
+
+.cta-section .cta-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  margin-bottom: 15px;
+  text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+.cta-section .cta-desc {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  margin-bottom: 30px;
+  text-shadow: 0 3px 10px rgba(0,0,0,0.4);
+}
+
+.cta-buttons .btn-cta-main {
+  background: #ff6600;
+  color: #fff;
+  padding: 14px 28px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  border-radius: 12px;
+  margin: 8px;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.cta-buttons .btn-cta-main:hover {
+  background: #e05500;
+  transform: translateY(-3px);
+}
+
+.cta-buttons .btn-cta-secondary {
+  background: transparent;
+  border: 2px solid #fff;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 10px;
+  margin: 8px;
+  font-weight: 500;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.cta-buttons .btn-cta-secondary:hover {
+  background: rgba(255,255,255,0.15);
+  transform: translateY(-2px);
+}
